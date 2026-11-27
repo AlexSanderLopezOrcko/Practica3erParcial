@@ -1,13 +1,27 @@
 const libros = document.getElementById("lista-libros");
 
 //GET - MOSTRAR
-async function mostrarLibros() {
+async function mostrarLibros(filtro = "") {
   const rest = await fetch(
     "https://biblioteca-api-gr4u.onrender.com/api/v1/libros",
   );
   const datos = await rest.json();
 
-  datos.forEach((i) => {
+  const texto = filtro.trim().toLowerCase();
+  const resultado = datos.filter(
+    (i) =>
+      i.titulo.toLowerCase().includes(texto) ||
+      i.autor.nombre.toLowerCase().includes(texto),
+  );
+
+  libros.innerHTML = "";
+
+  if (resultado.length === 0) {
+    libros.innerHTML = "<p>No se encontraron libros.</p>";
+    return;
+  }
+
+  resultado.forEach((i) => {
     libros.innerHTML += `
         <div class="libro">
             <img
@@ -20,7 +34,7 @@ async function mostrarLibros() {
             <p><strong>Categoría:</strong>${i.categoria.nombre}</p>
             <div class="acciones">
               <button class="btn-ver">Ver</button>
-              <button class="btn-eliminar">Eliminar</button>
+              <button class="btn-eliminar" onclick="eliminarLibro(${i.id})">Eliminar</button>
             </div>
         </div>
     `;
@@ -59,7 +73,7 @@ async function mostrarAutores() {
 
   datos.forEach((element) => {
     autores.innerHTML += `
-        <option value="">${element.nombre}</option>
+        <option value="${element.id}">${element.nombre}</option>
     `;
   });
 }
@@ -74,7 +88,7 @@ async function mostrarListaAutores() {
   );
   const datos = await rest.json();
 
-  console.log(datos);
+  listaAutores.innerHTML = "";
 
   datos.forEach((element) => {
     listaAutores.innerHTML += `
@@ -95,6 +109,7 @@ async function mostrarListaCategorias() {
     "https://biblioteca-api-gr4u.onrender.com/api/v1/categorias",
   );
   const datos = await rest.json();
+  listaCategorias.innerHTML = "";
   datos.forEach((element) => {
     listaCategorias.innerHTML += `
       <tr>
@@ -111,9 +126,10 @@ mostrarListaCategorias();
 
 const crearAutor = document.getElementById("CrearAutor");
 const autorNombre = document.getElementById("autor-nombre");
-const autorNacionalidad = document.getElementById("autor-nombre");
+const autorNacionalidad = document.getElementById("autor-nacionalidad");
 
-crearAutor.addEventListener("click", async () => {
+crearAutor.addEventListener("click", async (e) => {
+  e.preventDefault();
   await fetch("https://biblioteca-api-gr4u.onrender.com/api/v1/autores", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -122,6 +138,9 @@ crearAutor.addEventListener("click", async () => {
       nacionalidad: autorNacionalidad.value,
     }),
   });
+  autorNombre.value = "";
+  autorNacionalidad.value = "";
+  mostrarListaAutores();
 });
 
 //METODO POST - CREAR - CATEGORIA
@@ -130,7 +149,8 @@ const crearCategoria = document.getElementById("crear-categoria");
 const categoriaNombre = document.getElementById("categoria-nombre");
 const categoriaDescripcion = document.getElementById("categoria-descripcion");
 
-crearCategoria.addEventListener("click", async () => {
+crearCategoria.addEventListener("click", async (e) => {
+  e.preventDefault();
   await fetch("https://biblioteca-api-gr4u.onrender.com/api/v1/categorias", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -139,4 +159,52 @@ crearCategoria.addEventListener("click", async () => {
       descripcion: categoriaDescripcion.value,
     }),
   });
+  categoriaNombre.value = "";
+  categoriaDescripcion.value = "";
+  mostrarListaCategorias();
+});
+
+//METODO POST - CREAR - LIBRO
+
+const formLibro = document.getElementById("form-libro");
+
+formLibro.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  await fetch("https://biblioteca-api-gr4u.onrender.com/api/v1/libros", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      titulo: document.getElementById("titulo").value,
+      autor_id: Number(document.getElementById("autor").value),
+      anio: Number(document.getElementById("anio").value),
+      categoria_id: Number(document.getElementById("categoria").value),
+      imagen_url: document.getElementById("imagen").value,
+    }),
+  });
+  formLibro.reset();
+  mostrarLibros();
+});
+
+//DELETE - ELIMINAR
+
+async function eliminarLibro(id) {
+  await fetch(`https://biblioteca-api-gr4u.onrender.com/api/v1/libros/${id}`, {
+    method: "DELETE",
+  });
+
+  mostrarLibros(busqueda.value);
+}
+
+//BUSCAR
+
+const formBuscar = document.getElementById("form-buscar");
+const busqueda = document.getElementById("busqueda");
+
+formBuscar.addEventListener("submit", (e) => {
+  e.preventDefault();
+  mostrarLibros(busqueda.value);
+});
+
+busqueda.addEventListener("input", () => {
+  mostrarLibros(busqueda.value);
 });
