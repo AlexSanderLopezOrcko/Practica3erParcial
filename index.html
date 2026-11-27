@@ -71,11 +71,19 @@
             placeholder="Ej: Boliviana"
           />
 
-          <button type="submit">Agregar autor</button>
+          <button id="CrearAutor" type="button">Agregar autor</button>
         </form>
 
         <h3 class="subtitulo">Lista de autores</h3>
-        <div id="lista-autores" class="lista-libros"></div>
+        <table border="1">
+          <thead>
+            <tr>
+              <th>nombre</th>
+              <th>descripcion</th>
+            </tr>
+          </thead>
+          <tbody id="lista-autores"></tbody>
+        </table>
       </section>
 
       <section id="categorias" class="seccion">
@@ -96,11 +104,19 @@
             placeholder="Descripción de la categoría"
           />
 
-          <button type="submit">Agregar categoría</button>
+          <button id="crear-categoria" type="button">Agregar categoría</button>
         </form>
 
         <h3 class="subtitulo">Lista de categorías</h3>
-        <div id="lista-categorias" class="lista-libros"></div>
+        <table border="1">
+          <thead>
+            <tr>
+              <th>nombre</th>
+              <th>descripcion</th>
+            </tr>
+          </thead>
+          <tbody id="lista-categorias"></tbody>
+        </table>
       </section>
 
       <section id="libros" class="seccion">
@@ -114,23 +130,7 @@
           <button type="submit">Buscar</button>
         </form>
 
-        <div id="lista-libros" class="lista-libros">
-          <div class="libro">
-            <img
-              class="portada"
-              src="https://covers.openlibrary.org/b/isbn/9780307474728-L.jpg"
-              alt="Portada de Cien años de soledad"
-            />
-            <h3>Cien años de soledad</h3>
-            <p><strong>Autor:</strong> Gabriel García Márquez</p>
-            <p><strong>Año:</strong> 1967</p>
-            <p><strong>Categoría:</strong> Novela</p>
-            <div class="acciones">
-              <button class="btn-ver">Ver</button>
-              <button class="btn-eliminar">Eliminar</button>
-            </div>
-          </div>
-        </div>
+        <div id="lista-libros" class="lista-libros"></div>
       </section>
     </main>
 
